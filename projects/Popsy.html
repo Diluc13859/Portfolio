@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popsy Solitaire Puzzle</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            overflow: hidden;
+            transition: background 0.4s ease;
+        }
+
+        /* Felt Themes */
+        .theme-emerald {
+            background-color: #0b5321;
+            background-image: radial-gradient(circle at center, #13692d 0%, #083c17 100%);
+        }
+
+        .theme-navy {
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+        }
+
+        .theme-crimson {
+            background-color: #450a0a;
+            background-image: radial-gradient(circle at center, #7f1d1d 0%, #2a0404 100%);
+        }
+
+        .theme-obsidian {
+            background-color: #111827;
+            background-image: radial-gradient(circle at center, #1f2937 0%, #030712 100%);
+        }
+
+        :root {
+            --card-width: clamp(48px, min(11vw, 13vh), 115px);
+            --card-aspect-ratio: 5 / 7;
+        }
+
+        /* Solid Cards & Shadows without hover movement */
+        .card {
+            width: var(--card-width);
+            aspect-ratio: var(--card-aspect-ratio);
+            border-radius: clamp(6px, 1vw, 12px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.25);
+            transition: box-shadow 0.2s ease, outline 0.2s ease;
+            backface-visibility: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            /* Prevent browser native drag ghosting and touch flickers */
+            -webkit-user-drag: none;
+            touch-action: none;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Card Back Themes */
+        .card-back-classic {
+            background: radial-gradient(circle, #2563eb 0%, #1e3a8a 100%);
+            border: 2px solid #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-back-classic::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border: 1px dashed rgba(255, 255, 255, 0.4);
+            border-radius: clamp(3px, 0.6vw, 8px);
+        }
+
+        .card-back-cyber {
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
+            border: 2px solid #67e8f9;
+            position: relative;
+        }
+
+        .card-back-crimson {
+            background: radial-gradient(circle, #dc2626 0%, #7f1d1d 100%);
+            border: 2px solid #fde047;
+            position: relative;
+        }
+
+        .card-back-purple {
+            background: linear-gradient(135deg, #9333ea 0%, #4c1d95 100%);
+            border: 2px solid #e9d5ff;
+            position: relative;
+        }
+
+        .card-front {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+        }
+
+        .tableau-stack {
+            position: relative;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .tableau-stack::-webkit-scrollbar { display: none; }
+        .tableau-stack { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .tableau-card {
+            position: absolute;
+            left: 50%;
+            transform: translate3d(-50%, 0, 0);
+            touch-action: none;
+            will-change: top, transform, opacity;
+            transition: top 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Cascading card deal animation */
+        .card-dealing {
+            animation: cardDealAnim 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes cardDealAnim {
+            0% {
+                opacity: 0;
+                transform: translate3d(-50%, -80px, 0) scale(0.85);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(-50%, 0, 0) scale(1);
+            }
+        }
+
+        /* Smooth Drag Ghost Container */
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.98;
+            will-change: transform, left, top;
+            transform: translate3d(0, 0, 0) scale(1.04) rotate(1.5deg);
+            filter: drop-shadow(0 22px 35px rgba(0, 0, 0, 0.6));
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Suggestion / Hint Highlight Animation */
+        .hint-source {
+            outline: 4px solid #f59e0b !important;
+            outline-offset: 2px;
+            animation: hintPulseSrc 1.2s infinite ease-in-out;
+            z-index: 80 !important;
+        }
+
+        .hint-target {
+            outline: 4px dashed #10b981 !important;
+            outline-offset: 2px;
+            animation: hintPulseTgt 1.2s infinite ease-in-out;
+            z-index: 80 !important;
+        }
+
+        @keyframes hintPulseSrc {
+            0%, 100% { box-shadow: 0 0 10px #f59e0b; transform: translate3d(-50%, 0, 0) scale(1); }
+            50% { box-shadow: 0 0 25px #f59e0b; transform: translate3d(-50%, -4px, 0) scale(1.05); }
+        }
+
+        @keyframes hintPulseTgt {
+            0%, 100% { box-shadow: 0 0 10px #10b981; }
+            50% { box-shadow: 0 0 25px #10b981; }
+        }
+
+        /* Penalty Toast Animation */
+        .penalty-toast {
+            animation: toastPop 1.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes toastPop {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+            15% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+            30% { transform: translate(-50%, 0) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -20px) scale(0.9); }
+        }
+
+        .foundation-drop-active {
+            outline: 3px dashed #f59e0b;
+            outline-offset: -2px;
+            background-color: rgba(245, 158, 11, 0.25) !important;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+
+        .suit-center-icon {
+            font-size: clamp(1.6rem, 3.5vw, 2.75rem);
+            line-height: 1;
+        }
+
+        .font-brand {
+            font-family: 'Outfit', sans-serif;
+        }
+    </style>
+</head>
+<body id="body-main" class="h-full flex flex-col text-white overflow-hidden theme-emerald">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-slate-950 flex flex-col items-center justify-center z-50 p-4">
+        <div class="text-center space-y-4 max-w-sm w-full">
+            <div class="inline-block p-4 rounded-3xl bg-gradient-to-tr from-amber-500 to-yellow-300 shadow-2xl animate-bounce">
+                <span class="text-6xl">♠</span>
+            </div>
+            <h1 class="text-5xl font-extrabold font-brand tracking-wider bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+                POPSY
+            </h1>
+            <p class="text-emerald-400 font-semibold tracking-widest text-xs uppercase">Solitaire Puzzle Game</p>
+            
+            <div class="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800 relative">
+                <div id="loading-progress" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-full w-0 transition-all duration-300 ease-out"></div>
+            </div>
+            <p id="loading-text" class="text-xs text-slate-400 font-mono">Initializing Cards...</p>
+        </div>
+    </div>
+
+    <!-- Main Menu Screen -->
+    <div id="menu-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl hidden flex-col items-center justify-center z-40 p-4">
+        <div class="bg-emerald-950/80 border border-emerald-700/60 p-8 rounded-3xl max-w-sm w-full text-center shadow-2xl space-y-6">
+            <div class="space-y-1">
+                <span class="text-5xl">♠</span>
+                <h2 class="text-4xl font-extrabold font-brand text-amber-300 tracking-wider">POPSY</h2>
+                <p class="text-xs text-emerald-300/80 font-medium">Ultimate Solitaire Challenge</p>
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <button id="btn-menu-start" class="w-full py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-emerald-950 font-extrabold text-base rounded-xl shadow-lg transition transform hover:scale-105 active:scale-95">
+                    🎮 START GAME
+                </button>
+                <button id="btn-menu-leaderboard" class="w-full py-3 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition transform hover:scale-105 active:scale-95">
+                    🏆 LEADERBOARDS
+                </button>
+                <button id="btn-menu-settings" class="w-full py-3 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow transition transform hover:scale-105 active:scale-95">
+                    ⚙️ SETTINGS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gameplay Header Controls -->
+    <header class="bg-emerald-950/90 backdrop-blur-md border-b border-emerald-800/80 px-2 py-1.5 sm:px-4 sm:py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-1.5 sm:gap-4 shrink-0 z-10">
+        <div class="flex items-center space-x-2">
+            <button id="btn-header-menu" class="px-2 py-1 bg-emerald-900 hover:bg-emerald-800 text-amber-300 text-xs font-bold rounded-lg border border-emerald-700">
+                ☰ Menu
+            </button>
+            <span class="text-base sm:text-xl font-extrabold tracking-wider font-brand bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">♠ POPSY</span>
+            <button id="btn-help" class="p-1.5 bg-emerald-800 hover:bg-emerald-700 text-amber-300 rounded-full transition flex items-center justify-center shadow" title="How to Play">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </button>
+        </div>
+
+        <div class="flex items-center space-x-1 sm:space-x-2 flex-wrap relative">
+            <div class="bg-emerald-900/90 px-2.5 py-1 rounded-lg border border-emerald-700 text-xs sm:text-sm font-semibold flex items-center space-x-1 shadow-inner relative">
+                <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="timer-display" class="font-mono tracking-wide">00:00</span>
+            </div>
+
+            <!-- Hint / Suggest Move Button -->
+            <button id="btn-suggest" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-emerald-950 font-extrabold text-xs sm:text-sm rounded-lg shadow transition flex items-center space-x-1">
+                <span>💡 Suggest Move</span>
+            </button>
+
+            <!-- Auto-Raise / Auto-Win Button -->
+            <button id="btn-autowin" class="hidden px-2.5 py-1 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-emerald-950 font-bold text-xs rounded-lg shadow-lg flex items-center space-x-1">
+                <span>⚡ Auto-Raise Cards</span>
+            </button>
+
+            <button id="btn-new" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-lg shadow transition flex items-center space-x-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span>New Game</span>
+            </button>
+
+            <button id="btn-reshuffle" class="hidden">Shuffle</button>
+
+            <button id="btn-undo" class="px-2 py-1 bg-emerald-800 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold rounded-lg shadow transition" disabled title="Undo move">
+                <span class="hidden sm:inline">Undo</span>
+            </button>
+
+            <button id="btn-redo" class="px-2 py-1 bg-emerald-800 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold rounded-lg shadow transition" disabled title="Redo move">
+                <span class="hidden sm:inline">Redo</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Dynamic Time Penalty Toast Alert -->
+    <div id="penalty-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-2xl border border-red-300 pointer-events-none penalty-toast">
+        <span id="penalty-toast-text">+5s Penalty</span>
+    </div>
+
+    <!-- Main Game Board -->
+    <main id="game-main-area" class="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-3 flex flex-col justify-between overflow-hidden relative">
+        
+        <!-- Inline Deadlock Banner -->
+        <div id="inline-deadlock-banner" class="hidden absolute top-4 left-1/2 transform -translate-x-1/2 z-30 bg-red-950/95 border-2 border-red-500 text-white px-5 py-2.5 rounded-2xl shadow-2xl items-center space-x-3 animate-bounce">
+            <span class="text-xl">⚠️</span>
+            <div class="text-left leading-tight">
+                <p class="font-bold text-xs sm:text-sm text-red-200">No Possible Moves Left!</p>
+                <p class="text-[10px] text-red-300/80">Would you like to deal a new game?</p>
+            </div>
+            <button id="btn-banner-newgame" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-emerald-950 font-extrabold text-xs rounded-xl shadow transition transform active:scale-95">
+                🎮 New Game
+            </button>
+        </div>
+
+        <!-- Top Foundations Row -->
+        <section id="foundations-zone" class="flex items-center justify-end bg-emerald-950/50 px-3 py-2 rounded-xl border border-emerald-800/80 shadow-inner shrink-0 transition-all">
+            <div id="foundations-container" class="flex gap-2 sm:gap-4 justify-end"></div>
+        </section>
+
+        <!-- Bottom Tableau Section -->
+        <section id="tableau-section" class="flex-1 mt-2 relative overflow-hidden">
+            <div id="tableau-container" class="grid grid-cols-7 gap-1 sm:gap-2.5 items-start h-full"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-1 bg-emerald-950/70 border-t border-emerald-900 shrink-0 h-4"></footer>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-emerald-900 border border-emerald-600 rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col space-y-6">
+            <div class="flex justify-between items-center pb-2 border-b border-emerald-800">
+                <h3 class="text-xl font-extrabold text-white flex items-center space-x-2">
+                    <span>⚙️</span>
+                    <span>Customization & Layout Settings</span>
+                </h3>
+                <button id="btn-close-settings" class="text-emerald-300 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <!-- Felt Theme Selection -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider">Tableau Felt Theme</label>
+                <div class="grid grid-cols-2 gap-2" id="theme-options-container">
+                    <button class="theme-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-theme="theme-emerald">
+                        <span>🟢 Classic Emerald</span>
+                        <span class="theme-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                    <button class="theme-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-theme="theme-navy">
+                        <span>🔵 Midnight Navy</span>
+                        <span class="theme-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                    <button class="theme-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-theme="theme-crimson">
+                        <span>🔴 Crimson Velvet</span>
+                        <span class="theme-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                    <button class="theme-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-theme="theme-obsidian">
+                        <span>⚫ Obsidian Dark</span>
+                        <span class="theme-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Back Style Selection -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider">Card Back Pattern</label>
+                <div class="grid grid-cols-2 gap-2" id="cardback-options-container">
+                    <button class="cardback-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-cardback="card-back-classic">
+                        <span>🔷 Royal Blue</span>
+                        <span class="cardback-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                    <button class="cardback-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-cardback="card-back-cyber">
+                        <span>⚡ Cyber Neon</span>
+                        <span class="cardback-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                    <button class="cardback-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-cardback="card-back-crimson">
+                        <span>🔥 Crimson Gold</span>
+                        <span class="cardback-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                    <button class="cardback-option p-2.5 rounded-xl border flex items-center justify-between text-left text-xs font-bold text-white hover:border-amber-400" data-cardback="card-back-purple">
+                        <span>👑 Royal Purple</span>
+                        <span class="cardback-check hidden text-amber-400 font-extrabold text-sm">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2 flex space-x-2">
+                <button id="btn-save-settings" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-sm rounded-xl shadow transition">Save & Return to Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- How To Play Modal -->
+    <div id="help-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-emerald-900 border border-emerald-600 rounded-2xl max-w-lg w-full p-5 shadow-2xl flex flex-col max-h-[85vh]">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-emerald-800">
+                <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                    <span>📖</span>
+                    <span>How to Play Popsy Solitaire</span>
+                </h3>
+                <button id="btn-close-help" class="text-emerald-300 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+            <div class="flex-1 overflow-y-auto space-y-3 text-sm text-emerald-100 pr-1 leading-relaxed">
+                <div class="bg-emerald-950/60 p-3 rounded-lg border border-emerald-800">
+                    <h4 class="font-bold text-amber-300 mb-1">🎯 Objective</h4>
+                    <p>Move all 52 cards into the 4 Foundation piles at the top, organized by suit from Ace to King.</p>
+                </div>
+                <div class="bg-emerald-950/60 p-3 rounded-lg border border-emerald-800">
+                    <h4 class="font-bold text-amber-300 mb-1">📚 Stack Moves</h4>
+                    <p>You can move any stacked sequence of same-suit descending cards (e.g., 7-6-5-4 of Spades) together onto a matching higher card (e.g., 3 of Spades on top) or to an empty column if it starts with a King.</p>
+                </div>
+                <div class="bg-emerald-950/60 p-3 rounded-lg border border-emerald-800">
+                    <h4 class="font-bold text-amber-300 mb-1">💡 Hint Time Penalty Rules</h4>
+                    <p>First suggest move adds +5 seconds. Next clicks add +7s, +9s, +11s... (+2s increment). Repeated clicks showing the same move carry 0 penalty!</p>
+                </div>
+            </div>
+            <div class="pt-3 border-t border-emerald-800 text-right">
+                <button id="btn-close-help-main" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-sm rounded-lg shadow transition">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboard-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-emerald-900 border border-emerald-600 rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col max-h-[80vh]">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-emerald-800">
+                <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+                    <span>🏆</span>
+                    <span>Local Leaderboard</span>
+                </h3>
+                <button id="btn-close-leaderboard" class="text-emerald-300 hover:text-white text-lg font-bold px-2 py-1">&times;</button>
+            </div>
+            <div class="flex-1 overflow-y-auto mb-4 pr-1">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-xs uppercase text-emerald-400 border-b border-emerald-800">
+                            <th class="py-2 px-3">Rank</th>
+                            <th class="py-2 px-3">Player</th>
+                            <th class="py-2 px-3">Time</th>
+                            <th class="py-2 px-3">Moves</th>
+                            <th class="py-2 px-3">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-tbody" class="text-sm divide-y divide-emerald-800/50"></tbody>
+                </table>
+                <div id="no-scores" class="text-center py-8 text-emerald-300/60 text-sm hidden">No completed games recorded yet.</div>
+            </div>
+            <div class="flex justify-between items-center pt-3 border-t border-emerald-800">
+                <button id="btn-reset-scores" class="px-3 py-1.5 bg-red-800/80 hover:bg-red-700 text-white text-xs font-semibold rounded-lg shadow transition">Clear Scores</button>
+                <button id="btn-close-lb-main" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold rounded-lg shadow transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-emerald-950 border border-amber-500 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl space-y-4">
+            <div class="inline-block p-4 rounded-full bg-amber-500/20 text-amber-300 text-5xl animate-bounce">🏆</div>
+            <h3 class="text-3xl font-extrabold font-brand text-amber-300">VICTORY!</h3>
+            <p class="text-emerald-100 text-sm">Congratulations! You successfully solved the Popsy Solitaire puzzle.</p>
+            <div class="bg-emerald-900/60 p-3 rounded-xl border border-emerald-700 text-xs text-emerald-200 space-y-1 font-mono">
+                <p>Time: <span id="victory-time" class="font-bold text-amber-300">00:00</span></p>
+                <p>Total Moves: <span id="victory-moves" class="font-bold text-amber-300">0</span></p>
+            </div>
+            <div class="space-y-2 pt-2">
+                <input type="text" id="victory-nickname" placeholder="Enter your nickname" maxlength="15" class="w-full px-4 py-2.5 bg-emerald-900 border border-emerald-700 rounded-xl text-white text-center font-bold focus:outline-none focus:border-amber-400">
+                <button id="btn-save-score" class="w-full py-3 bg-gradient-to-r from-amber-500 to-yellow-400 text-emerald-950 font-extrabold rounded-xl shadow-lg hover:from-amber-400 hover:to-yellow-300 transition">Save to Leaderboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const SUITS = ['hearts', 'diamonds', 'clubs', 'spades'];
+        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        
+        let gameState = {
+            tableau: Array.from({ length: 7 }, () => []),
+            foundations: { hearts: [], diamonds: [], clubs: [], spades: [] },
+            timerSeconds: 0,
+            timerInterval: null,
+            gameStarted: false,
+            gameOver: false,
+            movesCount: 0,
+            isDealing: false,
+            isAutoWinning: false,
+            selectedTheme: 'theme-emerald',
+            selectedCardBack: 'card-back-classic',
+            // Suggest move state
+            currentPenalty: 5,
+            lastSuggestedMoveKey: null,
+            activeHintTimeout: null
+        };
+
+        let historyStack = [];
+        let redoStack = [];
+        let dragSession = null;
+
+        const SUIT_SYMBOLS = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
+        const SUIT_COLORS = { hearts: 'text-red-600', diamonds: 'text-red-600', clubs: 'text-slate-900', spades: 'text-slate-900' };
+
+        // DOM Selectors
+        const bodyMain = document.getElementById('body-main');
+        const loadingScreen = document.getElementById('loading-screen');
+        const loadingProgress = document.getElementById('loading-progress');
+        const loadingText = document.getElementById('loading-text');
+        const menuScreen = document.getElementById('menu-screen');
+        const settingsModal = document.getElementById('settings-modal');
+
+        const timerDisplay = document.getElementById('timer-display');
+        const foundationsZone = document.getElementById('foundations-zone');
+        const foundationsContainer = document.getElementById('foundations-container');
+        const tableauContainer = document.getElementById('tableau-container');
+        const tableauSection = document.getElementById('tableau-section');
+        const btnMenuStart = document.getElementById('btn-menu-start');
+        const btnMenuLeaderboard = document.getElementById('btn-menu-leaderboard');
+        const btnMenuSettings = document.getElementById('btn-menu-settings');
+        const btnHeaderMenu = document.getElementById('btn-header-menu');
+        const btnSaveSettings = document.getElementById('btn-save-settings');
+        const btnSuggest = document.getElementById('btn-suggest');
+        const penaltyToast = document.getElementById('penalty-toast');
+        const penaltyToastText = document.getElementById('penalty-toast-text');
+        const btnAutowin = document.getElementById('btn-autowin');
+        const btnHelp = document.getElementById('btn-help');
+        const btnNew = document.getElementById('btn-new');
+        const btnReshuffle = document.getElementById('btn-reshuffle');
+        const btnUndo = document.getElementById('btn-undo');
+        const btnRedo = document.getElementById('btn-redo');
+
+        const victoryModal = document.getElementById('victory-modal');
+        const victoryTime = document.getElementById('victory-time');
+        const victoryMoves = document.getElementById('victory-moves');
+        const victoryNickname = document.getElementById('victory-nickname');
+        const btnSaveScore = document.getElementById('btn-save-score');
+
+        const helpModal = document.getElementById('help-modal');
+        const btnCloseHelp = document.getElementById('btn-close-help');
+        const btnCloseHelpMain = document.getElementById('btn-close-help-main');
+
+        const leaderboardModal = document.getElementById('leaderboard-modal');
+        const leaderboardTbody = document.getElementById('leaderboard-tbody');
+        const noScores = document.getElementById('no-scores');
+        const btnCloseLeaderboard = document.getElementById('btn-close-leaderboard');
+        const btnCloseLbMain = document.getElementById('btn-close-lb-main');
+        const btnResetScores = document.getElementById('btn-reset-scores');
+        const inlineDeadlockBanner = document.getElementById('inline-deadlock-banner');
+        const btnBannerNewgame = document.getElementById('btn-banner-newgame');
+
+        function runLoadingScreen() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 25) + 15;
+                if (progress > 100) progress = 100;
+                loadingProgress.style.width = `${progress}%`;
+
+                if (progress < 40) loadingText.textContent = "Shuffling Decks...";
+                else if (progress < 80) loadingText.textContent = "Rendering Tableaus...";
+                else loadingText.textContent = "Ready!";
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hidden');
+                        menuScreen.classList.remove('hidden');
+                        menuScreen.classList.add('flex');
+                    }, 300);
+                }
+            }, 120);
+        }
+
+        function createDeck() {
+            let deck = [];
+            let id = 1;
+            for (let suit of SUITS) {
+                for (let i = 0; i < RANKS.length; i++) {
+                    deck.push({
+                        id: 'card-' + id++,
+                        suit: suit,
+                        rank: RANKS[i],
+                        value: i + 1,
+                        faceUp: false
+                    });
+                }
+            }
+            return deck;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame(animate = true) {
+            // Strict check: Ignore if a deal or deal animation is currently in progress
+            if (gameState.isDealing) return;
+
+            gameState.isDealing = true;
+            btnNew.disabled = true;
+            if (btnReshuffle) btnReshuffle.disabled = true;
+
+            clearActiveHints();
+            stopTimer();
+            gameState.timerSeconds = 0;
+            gameState.gameStarted = false;
+            gameState.gameOver = false;
+            gameState.isAutoWinning = false;
+            gameState.movesCount = 0;
+            gameState.currentPenalty = 5;
+            gameState.lastSuggestedMoveKey = null;
+
+            updateTimerDisplay();
+            historyStack = [];
+            redoStack = [];
+
+            btnAutowin.classList.add('hidden');
+            btnAutowin.classList.remove('flex');
+            
+            if (inlineDeadlockBanner) {
+                inlineDeadlockBanner.classList.add('hidden');
+                inlineDeadlockBanner.classList.remove('flex');
+            }
+
+            updateUndoRedoButtons();
+
+            let deck = shuffle(createDeck());
+            gameState.foundations = { hearts: [], diamonds: [], clubs: [], spades: [] };
+
+            const columnCounts = [7, 8, 7, 8, 7, 8, 7];
+            gameState.tableau = Array.from({ length: 7 }, () => []);
+
+            let deckIndex = 0;
+            let tempTableau = [];
+
+            for (let c = 0; c < 7; c++) {
+                let count = columnCounts[c];
+                let colCards = [];
+                for (let i = 0; i < count; i++) {
+                    let card = deck[deckIndex++];
+                    if (c % 2 === 0) {
+                        card.faceUp = (i % 2 === 0);
+                    } else {
+                        card.faceUp = (i % 2 !== 0);
+                    }
+                    colCards.push(card);
+                }
+                tempTableau.push(colCards);
+            }
+
+            if (animate) {
+                renderEmptyTableau();
+                renderFoundations();
+
+                let totalDelay = 0;
+                const totalCards = 52;
+                let cardsDealt = 0;
+
+                for (let layer = 0; layer < 8; layer++) {
+                    for (let c = 0; c < 7; c++) {
+                        if (layer < tempTableau[c].length) {
+                            const card = tempTableau[c][layer];
+                            setTimeout(() => {
+                                gameState.tableau[c].push(card);
+                                renderTableauColumn(c, true);
+                                cardsDealt++;
+                                if (cardsDealt === totalCards) {
+                                    setTimeout(() => {
+                                        gameState.isDealing = false;
+                                        btnNew.disabled = false;
+                                        if (btnReshuffle) btnReshuffle.disabled = false;
+                                        updateUndoRedoButtons();
+                                        checkWinCondition();
+                                    }, 150);
+                                }
+                            }, totalDelay);
+                            totalDelay += 18;
+                        }
+                    }
+                }
+            } else {
+                gameState.tableau = tempTableau;
+                gameState.isDealing = false;
+                btnNew.disabled = false;
+                if (btnReshuffle) btnReshuffle.disabled = false;
+                render();
+                checkWinCondition();
+            }
+        }
+
+        function startTimer() {
+            if (gameState.gameStarted) return;
+            gameState.gameStarted = true;
+            gameState.timerInterval = setInterval(() => {
+                gameState.timerSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(gameState.timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (gameState.timerSeconds % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `${mins}:${secs}`;
+        }
+
+        function saveStateSnapshot() {
+            clearActiveHints();
+            const snapshot = {
+                tableau: gameState.tableau.map(col => col.map(card => ({ ...card }))),
+                foundations: {
+                    hearts: gameState.foundations.hearts.map(card => ({ ...card })),
+                    diamonds: gameState.foundations.diamonds.map(card => ({ ...card })),
+                    clubs: gameState.foundations.clubs.map(card => ({ ...card })),
+                    spades: gameState.foundations.spades.map(card => ({ ...card }))
+                },
+                movesCount: gameState.movesCount
+            };
+            historyStack.push(snapshot);
+            redoStack = [];
+            updateUndoRedoButtons();
+        }
+
+        function undoMove() {
+            if (historyStack.length === 0 || gameState.gameOver || gameState.isDealing) return;
+            clearActiveHints();
+            const currentState = {
+                tableau: gameState.tableau.map(col => col.map(card => ({ ...card }))),
+                foundations: {
+                    hearts: gameState.foundations.hearts.map(card => ({ ...card })),
+                    diamonds: gameState.foundations.diamonds.map(card => ({ ...card })),
+                    clubs: gameState.foundations.clubs.map(card => ({ ...card })),
+                    spades: gameState.foundations.spades.map(card => ({ ...card }))
+                },
+                movesCount: gameState.movesCount
+            };
+            redoStack.push(currentState);
+
+            const previousState = historyStack.pop();
+            gameState.tableau = previousState.tableau;
+            gameState.foundations = previousState.foundations;
+            gameState.movesCount = previousState.movesCount;
+
+            updateUndoRedoButtons();
+            render();
+            checkWinCondition();
+        }
+
+        function redoMove() {
+            if (redoStack.length === 0 || gameState.gameOver || gameState.isDealing) return;
+            clearActiveHints();
+            const currentState = {
+                tableau: gameState.tableau.map(col => col.map(card => ({ ...card }))),
+                foundations: {
+                    hearts: gameState.foundations.hearts.map(card => ({ ...card })),
+                    diamonds: gameState.foundations.diamonds.map(card => ({ ...card })),
+                    clubs: gameState.foundations.clubs.map(card => ({ ...card })),
+                    spades: gameState.foundations.spades.map(card => ({ ...card }))
+                },
+                movesCount: gameState.movesCount
+            };
+            historyStack.push(currentState);
+
+            const nextState = redoStack.pop();
+            gameState.tableau = nextState.tableau;
+            gameState.foundations = nextState.foundations;
+            gameState.movesCount = nextState.movesCount;
+
+            updateUndoRedoButtons();
+            render();
+            checkWinCondition();
+        }
+
+        function updateUndoRedoButtons() {
+            btnUndo.disabled = historyStack.length === 0 || gameState.gameOver || gameState.isDealing;
+            btnRedo.disabled = redoStack.length === 0 || gameState.gameOver || gameState.isDealing;
+        }
+
+        function calculateVerticalOffset(cardCount) {
+            if (cardCount <= 1) return 0;
+            const containerHeight = tableauSection.clientHeight || 450;
+            const sampleCard = document.querySelector('.card');
+            const cardHeight = sampleCard ? sampleCard.offsetHeight : 100;
+
+            const minOffset = Math.max(18, Math.floor(cardHeight * 0.18)); 
+            const maxOffset = Math.max(24, Math.floor(cardHeight * 0.28));
+
+            const availableSpace = containerHeight - cardHeight - 12;
+            if (availableSpace <= 0) return minOffset;
+
+            const calculatedOffset = availableSpace / (cardCount - 1);
+            return Math.max(minOffset, Math.min(maxOffset, Math.floor(calculatedOffset)));
+        }
+
+        function render() {
+            renderFoundations();
+            renderTableau();
+        }
+
+        function renderFoundations() {
+            foundationsContainer.innerHTML = '';
+            for (let suit of SUITS) {
+                const pile = gameState.foundations[suit];
+                const topCard = pile.length > 0 ? pile[pile.length - 1] : null;
+
+                const slot = document.createElement('div');
+                slot.className = 'card rounded-lg flex flex-col items-center justify-between p-1 sm:p-1.5 relative border transition-all ' + 
+                    (topCard ? 'card-front border-emerald-400' : 'bg-emerald-900/60 border-emerald-700/60 border-dashed justify-center');
+                slot.dataset.foundationSuit = suit;
+
+                if (topCard) {
+                    slot.innerHTML = `
+                        <div class="flex justify-between w-full items-start leading-none pointer-events-none">
+                            <span class="text-xs sm:text-sm font-extrabold ${SUIT_COLORS[suit]}">${topCard.rank}</span>
+                            <span class="text-xs sm:text-sm ${SUIT_COLORS[suit]}">${SUIT_SYMBOLS[suit]}</span>
+                        </div>
+                        <div class="self-center suit-center-icon font-bold ${SUIT_COLORS[suit]} pointer-events-none">${SUIT_SYMBOLS[suit]}</div>
+                        <div class="flex justify-between w-full items-end leading-none rotate-180 pointer-events-none">
+                            <span class="text-xs sm:text-sm font-extrabold ${SUIT_COLORS[suit]}">${topCard.rank}</span>
+                            <span class="text-xs sm:text-sm ${SUIT_COLORS[suit]}">${SUIT_SYMBOLS[suit]}</span>
+                        </div>
+                    `;
+                } else {
+                    slot.innerHTML = `<span class="suit-center-icon opacity-45 ${SUIT_COLORS[suit]}">${SUIT_SYMBOLS[suit]}</span>`;
+                }
+
+                foundationsContainer.appendChild(slot);
+            }
+        }
+
+        function renderEmptyTableau() {
+            tableauContainer.innerHTML = '';
+            for (let c = 0; c < 7; c++) {
+                const colDiv = document.createElement('div');
+                colDiv.className = 'tableau-stack flex flex-col relative h-full items-center';
+                colDiv.dataset.columnIndex = c;
+                tableauContainer.appendChild(colDiv);
+            }
+        }
+
+        function renderTableauColumn(c, isDealingAnim = false) {
+            const colDiv = tableauContainer.children[c];
+            if (!colDiv) return;
+            colDiv.innerHTML = '';
+
+            const colCards = gameState.tableau[c];
+            const verticalOffset = calculateVerticalOffset(colCards.length);
+
+            if (colCards.length === 0) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'card rounded-lg bg-emerald-900/30 border-2 border-dashed border-emerald-700/50 flex items-center justify-center';
+                placeholder.innerHTML = '<span class="text-[10px] sm:text-xs text-emerald-500 font-bold uppercase tracking-wider">King</span>';
+                placeholder.dataset.columnIndex = c;
+                colDiv.appendChild(placeholder);
+            } else {
+                colCards.forEach((card, index) => {
+                    const cardEl = document.createElement('div');
+                    const topPos = index * verticalOffset;
+                    cardEl.style.top = `${topPos}px`;
+                    cardEl.style.zIndex = index + 1;
+                    cardEl.dataset.columnIndex = c;
+                    cardEl.dataset.cardIndex = index;
+
+                    if (card.faceUp) {
+                        cardEl.className = 'card card-front tableau-card rounded-lg p-1 sm:p-1.5 flex flex-col justify-between cursor-grab select-none ' +
+                            (isDealingAnim && index === colCards.length - 1 ? 'card-dealing' : '');
+                        cardEl.innerHTML = `
+                            <div class="flex justify-between items-start leading-none pointer-events-none">
+                                <span class="text-xs sm:text-sm font-extrabold ${SUIT_COLORS[card.suit]}">${card.rank}</span>
+                                <span class="text-xs sm:text-sm ${SUIT_COLORS[card.suit]}">${SUIT_SYMBOLS[card.suit]}</span>
+                            </div>
+                            <div class="self-center suit-center-icon font-bold ${SUIT_COLORS[card.suit]} pointer-events-none">${SUIT_SYMBOLS[card.suit]}</div>
+                            <div class="flex justify-between items-end leading-none rotate-180 pointer-events-none">
+                                <span class="text-xs sm:text-sm font-extrabold ${SUIT_COLORS[card.suit]}">${card.rank}</span>
+                                <span class="text-xs sm:text-sm ${SUIT_COLORS[card.suit]}">${SUIT_SYMBOLS[card.suit]}</span>
+                            </div>
+                        `;
+
+                        cardEl.addEventListener('pointerdown', (e) => onCardPointerDown(e, c, index));
+
+                    } else {
+                        cardEl.className = `card ${gameState.selectedCardBack} tableau-card rounded-lg flex items-center justify-center select-none cursor-pointer ` +
+                            (isDealingAnim && index === colCards.length - 1 ? 'card-dealing' : '');
+                        
+                        cardEl.addEventListener('pointerdown', (e) => {
+                            e.preventDefault();
+                            if (index === colCards.length - 1 && !card.faceUp && !gameState.gameOver && !gameState.isAutoWinning && !gameState.isDealing) {
+                                saveStateSnapshot();
+                                card.faceUp = true;
+                                renderTableauColumn(c);
+                                checkWinCondition();
+                            }
+                        });
+                    }
+
+                    colDiv.appendChild(cardEl);
+                });
+            }
+        }
+
+        function renderTableau() {
+            for (let c = 0; c < 7; c++) {
+                renderTableauColumn(c);
+            }
+        }
+
+        // --- Multi-Card / Valid Substack Dragging Helper ---
+        function isValidSequenceStack(colCards, startIndex) {
+            // Updated: Allow picking up any face-up card along with everything below it
+            return colCards[startIndex] && colCards[startIndex].faceUp;
+        }
+
+        /* --- SMOOTH STACK DRAG ENGINE --- */
+        function onCardPointerDown(e, colIndex, cardIndex) {
+            if (e.button !== undefined && e.button !== 0) return;
+            if (gameState.gameOver || gameState.isDealing) return;
+
+            const col = gameState.tableau[colIndex];
+            const clickedCard = col[cardIndex];
+
+            if (!clickedCard || !clickedCard.faceUp) return;
+
+            // Pick up clicked card and ALL cards beneath it in that column
+            const cardsToDrag = col.slice(cardIndex);
+            if (cardsToDrag.length === 0) return;
+
+            clearActiveHints();
+
+            const ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            const sampleCard = e.currentTarget;
+            ghost.style.width = `${sampleCard.offsetWidth}px`;
+
+            const dragOffset = calculateVerticalOffset(col.length);
+
+            cardsToDrag.forEach((card, idx) => {
+                const cardNode = document.createElement('div');
+                cardNode.style.top = `${idx * dragOffset}px`;
+                cardNode.style.zIndex = idx + 1;
+
+                if (card.faceUp) {
+                    cardNode.className = 'card card-front rounded-lg p-1 sm:p-1.5 flex flex-col justify-between absolute left-0 shadow-2xl';
+                    cardNode.innerHTML = `
+                        <div class="flex justify-between items-start leading-none pointer-events-none">
+                            <span class="text-xs sm:text-sm font-extrabold ${SUIT_COLORS[card.suit]}">${card.rank}</span>
+                            <span class="text-xs sm:text-sm ${SUIT_COLORS[card.suit]}">${SUIT_SYMBOLS[card.suit]}</span>
+                        </div>
+                        <div class="self-center suit-center-icon font-bold ${SUIT_COLORS[card.suit]} pointer-events-none">${SUIT_SYMBOLS[card.suit]}</div>
+                        <div class="flex justify-between items-end leading-none rotate-180 pointer-events-none">
+                            <span class="text-xs sm:text-sm font-extrabold ${SUIT_COLORS[card.suit]}">${card.rank}</span>
+                            <span class="text-xs sm:text-sm ${SUIT_COLORS[card.suit]}">${SUIT_SYMBOLS[card.suit]}</span>
+                        </div>
+                    `;
+                } else {
+                    cardNode.className = `card ${gameState.selectedCardBack} rounded-lg absolute left-0 shadow-2xl flex items-center justify-center`;
+                }
+
+                ghost.appendChild(cardNode);
+            });
+
+            document.body.appendChild(ghost);
+
+            const rect = sampleCard.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+
+            ghost.style.left = `${e.clientX - offsetX}px`;
+            ghost.style.top = `${e.clientY - offsetY}px`;
+
+            const colElement = tableauContainer.children[colIndex];
+            for (let i = cardIndex; i < col.length; i++) {
+                const cardEl = colElement.children[i];
+                if (cardEl) {
+                    cardEl.style.opacity = '0';
+                }
+            }
+
+            dragSession = {
+                sourceColIndex: colIndex,
+                cardIndex: cardIndex,
+                cards: cardsToDrag,
+                ghost: ghost,
+                offsetX: offsetX,
+                offsetY: offsetY,
+                pointerId: e.pointerId
+            };
+
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function onPointerMove(e) {
+            if (!dragSession) return;
+            dragSession.ghost.style.left = `${e.clientX - dragSession.offsetX}px`;
+            dragSession.ghost.style.top = `${e.clientY - dragSession.offsetY}px`;
+
+            const zoneRect = foundationsZone.getBoundingClientRect();
+            if (e.clientX >= zoneRect.left && e.clientX <= zoneRect.right &&
+                e.clientY >= zoneRect.top && e.clientY <= zoneRect.bottom) {
+                foundationsZone.classList.add('foundation-drop-active');
+            } else {
+                foundationsZone.classList.remove('foundation-drop-active');
+            }
+        }
+
+        function onPointerUp(e) {
+            if (!dragSession) return;
+
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+            window.removeEventListener('pointercancel', onPointerUp);
+
+            foundationsZone.classList.remove('foundation-drop-active');
+
+            const { sourceColIndex, cardIndex, cards, ghost } = dragSession;
+
+            ghost.style.display = 'none';
+            const dropElem = document.elementFromPoint(e.clientX, e.clientY);
+            document.body.removeChild(ghost);
+
+            let moveHandled = false;
+
+            if (dropElem) {
+                const isOverFoundationZone = dropElem.closest('#foundations-zone') !== null;
+                if (isOverFoundationZone) {
+                    if (cardIndex === gameState.tableau[sourceColIndex].length - 1) {
+                        moveHandled = tryExecuteFoundationMove(sourceColIndex);
+                    }
+                }
+
+                if (!moveHandled) {
+                    const tableauColEl = dropElem.closest('.tableau-stack') || dropElem.closest('[data-column-index]');
+                    if (tableauColEl) {
+                        const targetColIndex = parseInt(tableauColEl.dataset.columnIndex, 10);
+                        if (!isNaN(targetColIndex)) {
+                            moveHandled = tryExecuteTableauMove(sourceColIndex, cardIndex, cards, targetColIndex);
+                        }
+                    }
+                }
+            }
+
+            dragSession = null;
+            render();
+        }
+
+        function tryExecuteFoundationMove(sourceColIndex) {
+            const col = gameState.tableau[sourceColIndex];
+            if (col.length === 0) return false;
+
+            const topCard = col[col.length - 1];
+            if (!topCard || !topCard.faceUp) return false;
+
+            const foundationPile = gameState.foundations[topCard.suit];
+            const expectedValue = foundationPile.length === 0 ? 1 : foundationPile[foundationPile.length - 1].value + 1;
+
+            if (topCard.value === expectedValue) {
+                saveStateSnapshot();
+                startTimer();
+
+                col.pop();
+                foundationPile.push(topCard);
+
+                gameState.movesCount++;
+                checkWinCondition();
+                return true;
+            }
+
+            return false;
+        }
+
+        function tryExecuteTableauMove(sourceColIndex, cardIndex, movingCards, targetColIndex) {
+            if (sourceColIndex === targetColIndex) return false;
+
+            const sourceCol = gameState.tableau[sourceColIndex];
+            const targetCol = gameState.tableau[targetColIndex];
+            const firstMovingCard = movingCards[0];
+
+            let isValidMove = false;
+
+            if (targetCol.length === 0) {
+                // King o stack na King ang simula ay pwedeng ilagay sa bakanteng column
+                if (firstMovingCard.value === 13) isValidMove = true;
+            } else {
+                const targetCard = targetCol[targetCol.length - 1];
+                // Same suit at ang target card ay eksaktong +1 sa rank kumpara sa pinakataas na card ng i-momove mong stack
+                if (targetCard.faceUp && targetCard.suit === firstMovingCard.suit && targetCard.value === firstMovingCard.value + 1) {
+                    isValidMove = true;
+                }
+            }
+
+            if (isValidMove) {
+                saveStateSnapshot();
+                startTimer();
+
+                sourceCol.splice(cardIndex);
+                targetCol.push(...movingCards);
+
+                gameState.movesCount++;
+                checkWinCondition();
+                checkPossibleMoves();
+                return true;
+            }
+
+            return false;
+        }
+
+        // --- Suggest Move / Hint Logic with Dynamic Penalty ---
+        function clearActiveHints() {
+            document.querySelectorAll('.hint-source, .hint-target').forEach(el => {
+                el.classList.remove('hint-source', 'hint-target');
+            });
+            if (gameState.activeHintTimeout) {
+                clearTimeout(gameState.activeHintTimeout);
+                gameState.activeHintTimeout = null;
+            }
+        }
+
+        function suggestMove() {
+            if (gameState.gameOver || gameState.isDealing) return;
+            clearActiveHints();
+
+            let foundMove = null;
+
+            // 1. Check foundation moves first
+            for (let c = 0; c < 7; c++) {
+                const col = gameState.tableau[c];
+                if (col.length > 0) {
+                    const top = col[col.length - 1];
+                    if (top.faceUp) {
+                        const pile = gameState.foundations[top.suit];
+                        const expVal = pile.length === 0 ? 1 : pile[pile.length - 1].value + 1;
+                        if (top.value === expVal) {
+                            foundMove = {
+                                type: 'foundation',
+                                srcCol: c,
+                                srcCardIndex: col.length - 1,
+                                suit: top.suit,
+                                key: `found-${c}-${col.length - 1}-${top.suit}`
+                            };
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // 2. Check tableau stack moves
+            if (!foundMove) {
+                for (let src = 0; src < 7; src++) {
+                    const sourceCol = gameState.tableau[src];
+                    for (let i = 0; i < sourceCol.length; i++) {
+                        const card = sourceCol[i];
+                        if (!card.faceUp) continue;
+                        if (!isValidSequenceStack(sourceCol, i)) continue;
+
+                        const firstMoving = sourceCol[i];
+
+                        for (let tgt = 0; tgt < 7; tgt++) {
+                            if (src === tgt) continue;
+                            const targetCol = gameState.tableau[tgt];
+
+                            if (targetCol.length === 0) {
+                                // Move King to empty spot only if it reveals hidden cards below
+                                if (firstMoving.value === 13 && i > 0 && !sourceCol[i - 1].faceUp) {
+                                    foundMove = {
+                                        type: 'tableau',
+                                        srcCol: src,
+                                        srcCardIndex: i,
+                                        tgtCol: tgt,
+                                        key: `tab-${src}-${i}-${tgt}`
+                                    };
+                                    break;
+                                }
+                            } else {
+                                const tgtTop = targetCol[targetCol.length - 1];
+                                if (tgtTop.faceUp && tgtTop.suit === firstMoving.suit && tgtTop.value === firstMoving.value + 1) {
+                                    foundMove = {
+                                        type: 'tableau',
+                                        srcCol: src,
+                                        srcCardIndex: i,
+                                        tgtCol: tgt,
+                                        key: `tab-${src}-${i}-${tgt}`
+                                    };
+                                    break;
+                                }
+                            }
+                        }
+                        if (foundMove) break;
+                    }
+                    if (foundMove) break;
+                }
+            }
+
+            if (!foundMove) {
+                triggerToast('No suggestions available!');
+                checkPossibleMoves();
+                return;
+            }
+
+            // --- Time Penalty Calculation ---
+            if (gameState.lastSuggestedMoveKey === foundMove.key) {
+                // Same suggestion repeated -> 0s penalty
+                triggerToast('Same suggestion (+0s)');
+            } else {
+                // New distinct suggestion -> Apply penalty & increment counter
+                const penalty = gameState.currentPenalty;
+                gameState.timerSeconds += penalty;
+                updateTimerDisplay();
+                triggerToast(`+${penalty}s Time Penalty!`);
+
+                gameState.lastSuggestedMoveKey = foundMove.key;
+                gameState.currentPenalty += 2; // Next penalty increments by +2s
+            }
+
+            // Highlight suggested source and target visually
+            const srcColEl = tableauContainer.children[foundMove.srcCol];
+            if (srcColEl && srcColEl.children[foundMove.srcCardIndex]) {
+                srcColEl.children[foundMove.srcCardIndex].classList.add('hint-source');
+            }
+
+            if (foundMove.type === 'foundation') {
+                const foundPiles = foundationsContainer.children;
+                const suitIndex = SUITS.indexOf(foundMove.suit);
+                if (foundPiles[suitIndex]) {
+                    foundPiles[suitIndex].classList.add('hint-target');
+                }
+            } else if (foundMove.type === 'tableau') {
+                const tgtColEl = tableauContainer.children[foundMove.tgtCol];
+                if (tgtColEl) {
+                    if (tgtColEl.children.length > 0) {
+                        tgtColEl.children[tgtColEl.children.length - 1].classList.add('hint-target');
+                    } else {
+                        tgtColEl.classList.add('hint-target');
+                    }
+                }
+            }
+
+            gameState.activeHintTimeout = setTimeout(() => {
+                clearActiveHints();
+            }, 3500);
+        }
+
+        function triggerToast(text) {
+            penaltyToastText.textContent = text;
+            penaltyToast.classList.remove('hidden');
+            penaltyToast.classList.remove('penalty-toast');
+            void penaltyToast.offsetWidth; // Trigger reflow
+            penaltyToast.classList.add('penalty-toast');
+            setTimeout(() => {
+                penaltyToast.classList.add('hidden');
+            }, 1800);
+        }
+
+        btnSuggest.addEventListener('click', suggestMove);
+
+        // --- Check Possible Moves & Deadlock Banner ---
+        function checkPossibleMoves() {
+            if (gameState.gameOver || gameState.isAutoWinning || gameState.isDealing) return;
+
+            let totalInFoundations = 0;
+            for (let suit of SUITS) {
+                totalInFoundations += gameState.foundations[suit].length;
+            }
+            if (totalInFoundations === 52) return;
+
+            // Check if any face-down cards can be flipped
+            for (let col of gameState.tableau) {
+                if (col.length > 0) {
+                    const top = col[col.length - 1];
+                    if (!top.faceUp) return;
+                }
+            }
+
+            // Check foundation moves
+            for (let c = 0; c < 7; c++) {
+                const col = gameState.tableau[c];
+                if (col.length > 0) {
+                    const top = col[col.length - 1];
+                    if (top.faceUp) {
+                        const pile = gameState.foundations[top.suit];
+                        const expVal = pile.length === 0 ? 1 : pile[pile.length - 1].value + 1;
+                        if (top.value === expVal) return;
+                    }
+                }
+            }
+
+            // Check tableau moves
+            for (let src = 0; src < 7; src++) {
+                const sourceCol = gameState.tableau[src];
+                for (let i = 0; i < sourceCol.length; i++) {
+                    const card = sourceCol[i];
+                    if (!card.faceUp) continue;
+                    if (!isValidSequenceStack(sourceCol, i)) continue;
+
+                    const firstMoving = sourceCol[i];
+
+                    for (let tgt = 0; tgt < 7; tgt++) {
+                        if (src === tgt) continue;
+                        const targetCol = gameState.tableau[tgt];
+
+                        if (targetCol.length === 0) {
+                            if (firstMoving.value === 13) return;
+                        } else {
+                            const tgtTop = targetCol[targetCol.length - 1];
+                            if (tgtTop.faceUp && tgtTop.suit === firstMoving.suit && tgtTop.value === firstMoving.value + 1) {
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+
+            triggerDeadlockBanner();
+        }
+
+        function triggerDeadlockBanner() {
+            if (inlineDeadlockBanner) {
+                inlineDeadlockBanner.classList.remove('hidden');
+                inlineDeadlockBanner.classList.add('flex');
+            }
+        }
+
+        if (btnBannerNewgame) {
+            btnBannerNewgame.addEventListener('click', () => {
+                inlineDeadlockBanner.classList.add('hidden');
+                inlineDeadlockBanner.classList.remove('flex');
+                initGame(true);
+            });
+        }
+
+        btnSaveSettings.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+            menuScreen.classList.add('hidden');
+            menuScreen.classList.remove('flex');
+        });
+
+        // --- Win Condition & Auto-Win ---
+        function checkWinCondition() {
+            if (gameState.gameOver || gameState.isAutoWinning) return;
+
+            let totalInFoundations = 0;
+            for (let suit of SUITS) {
+                totalInFoundations += gameState.foundations[suit].length;
+            }
+
+            if (totalInFoundations === 52) {
+                triggerVictory();
+                return;
+            }
+
+            let allFaceUp = true;
+            for (let col of gameState.tableau) {
+                for (let card of col) {
+                    if (!card.faceUp) {
+                        allFaceUp = false;
+                        break;
+                    }
+                }
+                if (!allFaceUp) break;
+            }
+
+            if (allFaceUp) {
+                btnAutowin.classList.remove('hidden');
+                btnAutowin.classList.add('flex');
+            } else {
+                btnAutowin.classList.add('hidden');
+                btnAutowin.classList.remove('flex');
+            }
+        }
+
+        function triggerVictory() {
+            gameState.gameOver = true;
+            stopTimer();
+            btnAutowin.classList.add('hidden');
+            btnAutowin.classList.remove('flex');
+
+            const mins = Math.floor(gameState.timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (gameState.timerSeconds % 60).toString().padStart(2, '0');
+            victoryTime.textContent = `${mins}:${secs}`;
+            victoryMoves.textContent = gameState.movesCount;
+
+            victoryModal.classList.remove('hidden');
+            victoryModal.classList.add('flex');
+        }
+
+        function runAutoRaiseCards() {
+            if (gameState.gameOver || gameState.isAutoWinning) return;
+            gameState.isAutoWinning = true;
+            btnAutowin.classList.add('hidden');
+            btnAutowin.classList.remove('flex');
+
+            const interval = setInterval(() => {
+                let moved = false;
+
+                for (let c = 0; c < 7; c++) {
+                    const col = gameState.tableau[c];
+                    if (col.length > 0) {
+                        const topCard = col[col.length - 1];
+                        const foundationPile = gameState.foundations[topCard.suit];
+                        const expectedValue = foundationPile.length === 0 ? 1 : foundationPile[foundationPile.length - 1].value + 1;
+
+                        if (topCard.value === expectedValue) {
+                            col.pop();
+                            foundationPile.push(topCard);
+                            gameState.movesCount++;
+                            moved = true;
+                            render();
+                            break;
+                        }
+                    }
+                }
+
+                let totalInFoundations = 0;
+                for (let suit of SUITS) {
+                    totalInFoundations += gameState.foundations[suit].length;
+                }
+
+                if (totalInFoundations === 52) {
+                    clearInterval(interval);
+                    gameState.isAutoWinning = false;
+                    triggerVictory();
+                } else if (!moved) {
+                    clearInterval(interval);
+                    gameState.isAutoWinning = false;
+                }
+            }, 80);
+        }
+
+        btnAutowin.addEventListener('click', runAutoRaiseCards);
+
+        btnSaveScore.addEventListener('click', () => {
+            const nickname = victoryNickname.value.trim() || 'Anonymous Player';
+            const mins = Math.floor(gameState.timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (gameState.timerSeconds % 60).toString().padStart(2, '0');
+            
+            const newEntry = {
+                nickname: nickname,
+                timeFormatted: `${mins}:${secs}`,
+                seconds: gameState.timerSeconds,
+                moves: gameState.movesCount,
+                date: new Date().toLocaleDateString()
+            };
+
+            const scores = getLeaderboard();
+            scores.push(newEntry);
+            
+            // Strictly sort by shortest time (seconds) ascending, then fewest moves as secondary tie-breaker
+            scores.sort((a, b) => a.seconds - b.seconds || a.moves - b.moves);
+
+            try {
+                localStorage.setItem('solitaire_puzzle_leaderboard', JSON.stringify(scores.slice(0, 10)));
+            } catch (e) {}
+
+            victoryModal.classList.add('hidden');
+            victoryModal.classList.remove('flex');
+            renderLeaderboardModal();
+        });
+
+        function getLeaderboard() {
+            try {
+                const data = localStorage.getItem('solitaire_puzzle_leaderboard');
+                const parsed = data ? JSON.parse(data) : [];
+                // Always ensure entries are sorted by time (lowest seconds first)
+                return parsed.sort((a, b) => a.seconds - b.seconds || a.moves - b.moves);
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function renderLeaderboardModal() {
+            const scores = getLeaderboard();
+            leaderboardTbody.innerHTML = '';
+            if (scores.length === 0) {
+                noScores.classList.remove('hidden');
+            } else {
+                noScores.classList.add('hidden');
+                scores.forEach((entry, idx) => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b border-emerald-800/40 hover:bg-emerald-800/20';
+                    row.innerHTML = `
+                        <td class="py-2.5 px-3 font-bold text-amber-400">#${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(entry.nickname)}</td>
+                        <td class="py-2.5 px-3 font-mono text-emerald-200 font-bold">${entry.timeFormatted}</td>
+                        <td class="py-2.5 px-3 font-mono text-amber-300">${entry.moves}</td>
+                        <td class="py-2.5 px-3 text-xs text-emerald-400">${entry.date}</td>
+                    `;
+                    leaderboardTbody.appendChild(row);
+                });
+            }
+            leaderboardModal.classList.remove('hidden');
+            leaderboardModal.classList.add('flex');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        function updateSettingsCheckmarks() {
+            document.querySelectorAll('.theme-option').forEach(btn => {
+                const isSelected = btn.dataset.theme === gameState.selectedTheme;
+                const check = btn.querySelector('.theme-check');
+                if (isSelected) {
+                    btn.classList.add('border-amber-400', 'bg-emerald-900/80');
+                    btn.classList.remove('border-emerald-600');
+                    if (check) check.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('border-amber-400', 'bg-emerald-900/80');
+                    btn.classList.add('border-emerald-600');
+                    if (check) check.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('.cardback-option').forEach(btn => {
+                const isSelected = btn.dataset.cardback === gameState.selectedCardBack;
+                const check = btn.querySelector('.cardback-check');
+                if (isSelected) {
+                    btn.classList.add('border-amber-400', 'bg-emerald-900/80');
+                    btn.classList.remove('border-emerald-600');
+                    if (check) check.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('border-amber-400', 'bg-emerald-900/80');
+                    btn.classList.add('border-emerald-600');
+                    if (check) check.classList.add('hidden');
+                }
+            });
+        }
+
+        document.querySelectorAll('.theme-option').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const theme = e.currentTarget.dataset.theme;
+                bodyMain.className = `h-full flex flex-col text-white overflow-hidden ${theme}`;
+                gameState.selectedTheme = theme;
+                updateSettingsCheckmarks();
+            });
+        });
+
+        document.querySelectorAll('.cardback-option').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                gameState.selectedCardBack = e.currentTarget.dataset.cardback;
+                updateSettingsCheckmarks();
+                renderTableau();
+            });
+        });
+
+        btnMenuStart.addEventListener('click', () => {
+            menuScreen.classList.add('hidden');
+            menuScreen.classList.remove('flex');
+            initGame(true);
+        });
+
+        btnMenuLeaderboard.addEventListener('click', renderLeaderboardModal);
+        btnMenuSettings.addEventListener('click', () => {
+            updateSettingsCheckmarks();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+
+        btnSaveSettings.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        btnHeaderMenu.addEventListener('click', () => {
+            menuScreen.classList.remove('hidden');
+            menuScreen.classList.add('flex');
+        });
+
+        btnReshuffle.addEventListener('click', () => {
+            if (!gameState.isDealing) initGame(true);
+        });
+
+        btnNew.addEventListener('click', () => {
+            if (!gameState.isDealing) {
+                initGame(true);
+            }
+        });
+
+        btnUndo.addEventListener('click', undoMove);
+        btnRedo.addEventListener('click', redoMove);
+
+        btnHelp.addEventListener('click', () => {
+            helpModal.classList.remove('hidden');
+            helpModal.classList.add('flex');
+        });
+
+        btnCloseHelp.addEventListener('click', () => {
+            helpModal.classList.add('hidden');
+            helpModal.classList.remove('flex');
+        });
+
+        btnCloseHelpMain.addEventListener('click', () => {
+            helpModal.classList.add('hidden');
+            helpModal.classList.remove('flex');
+        });
+
+        btnCloseLeaderboard.addEventListener('click', () => {
+            leaderboardModal.classList.add('hidden');
+            leaderboardModal.classList.remove('flex');
+        });
+
+        btnCloseLbMain.addEventListener('click', () => {
+            leaderboardModal.classList.add('hidden');
+            leaderboardModal.classList.remove('flex');
+        });
+
+        btnResetScores.addEventListener('click', () => {
+            localStorage.removeItem('solitaire_puzzle_leaderboard');
+            renderLeaderboardModal();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!gameState.isDealing) renderTableau();
+        });
+
+        window.onload = function() {
+            runLoadingScreen();
+        };
+    </script>
+</body>
+</html>
