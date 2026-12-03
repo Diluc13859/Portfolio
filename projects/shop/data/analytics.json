@@ -1,0 +1,22 @@
+{
+  "popularCoffees": [
+    [
+      "latte",
+      124
+    ],
+    [
+      "house-blend",
+      98
+    ],
+    [
+      "cold-brew",
+      76
+    ]
+  ],
+  "averageRatings": 4.8,
+  "salesStatistics": {
+    "orders": 0,
+    "revenue": 0,
+    "topAddon": "Caramel Syrup"
+  }
+}

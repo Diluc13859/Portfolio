@@ -1,0 +1,196 @@
+[
+  {
+    "id": "espresso",
+    "name": "Espresso",
+    "category": "Classic",
+    "price": 3.5,
+    "available": true,
+    "rating": 4.9,
+    "image": "assets/images/espresso.svg",
+    "description": "A concentrated shot with a rich crema and deep roasted aroma.",
+    "ingredients": [
+      "Espresso roast",
+      "Filtered water"
+    ],
+    "flavorProfile": [
+      "Bold",
+      "Roasty",
+      "Intense"
+    ]
+  },
+  {
+    "id": "latte",
+    "name": "Velvet Latte",
+    "category": "Milk",
+    "price": 4.95,
+    "available": true,
+    "rating": 4.8,
+    "image": "assets/images/latte.svg",
+    "description": "Silky milk balanced with smooth espresso and a soft finish.",
+    "ingredients": [
+      "Espresso",
+      "Steamed milk",
+      "Microfoam"
+    ],
+    "flavorProfile": [
+      "Creamy",
+      "Smooth",
+      "Comforting"
+    ]
+  },
+  {
+    "id": "cappuccino",
+    "name": "Cappuccino",
+    "category": "Milk",
+    "price": 4.85,
+    "available": true,
+    "rating": 4.7,
+    "image": "assets/images/cappuccino.svg",
+    "description": "A balanced cup with equal parts espresso, milk, and foam.",
+    "ingredients": [
+      "Espresso",
+      "Steamed milk",
+      "Foamed milk"
+    ],
+    "flavorProfile": [
+      "Balanced",
+      "Foamy",
+      "Classic"
+    ]
+  },
+  {
+    "id": "americano",
+    "name": "Americano",
+    "category": "Black",
+    "price": 3.9,
+    "available": true,
+    "rating": 4.6,
+    "image": "assets/images/americano.svg",
+    "description": "Clean, smooth espresso lengthened with hot water.",
+    "ingredients": [
+      "Espresso",
+      "Hot water"
+    ],
+    "flavorProfile": [
+      "Clean",
+      "Light",
+      "Layered"
+    ]
+  },
+  {
+    "id": "mocha",
+    "name": "Mocha",
+    "category": "Dessert",
+    "price": 5.45,
+    "available": true,
+    "rating": 4.8,
+    "image": "assets/images/mocha.svg",
+    "description": "Chocolate-forward indulgence with espresso depth.",
+    "ingredients": [
+      "Espresso",
+      "Chocolate",
+      "Steamed milk"
+    ],
+    "flavorProfile": [
+      "Rich",
+      "Sweet",
+      "Velvety"
+    ]
+  },
+  {
+    "id": "flat-white",
+    "name": "Flat White",
+    "category": "Milk",
+    "price": 4.9,
+    "available": true,
+    "rating": 4.7,
+    "image": "assets/images/flat-white.svg",
+    "description": "A polished small latte with dense microfoam and strong coffee character.",
+    "ingredients": [
+      "Espresso",
+      "Microfoam",
+      "Milk"
+    ],
+    "flavorProfile": [
+      "Creamy",
+      "Strong",
+      "Silky"
+    ]
+  },
+  {
+    "id": "cold-brew",
+    "name": "Cold Brew",
+    "category": "Cold",
+    "price": 4.8,
+    "available": true,
+    "rating": 4.8,
+    "image": "assets/images/cold-brew.svg",
+    "description": "Slow-steeped, low-acid, and naturally sweet over ice.",
+    "ingredients": [
+      "Cold brew concentrate",
+      "Ice"
+    ],
+    "flavorProfile": [
+      "Smooth",
+      "Chilled",
+      "Low acidity"
+    ]
+  },
+  {
+    "id": "nitro",
+    "name": "Nitro Coffee",
+    "category": "Cold",
+    "price": 5.8,
+    "available": true,
+    "rating": 4.9,
+    "image": "assets/images/nitro.svg",
+    "description": "Nitrogen-infused coffee with a creamy body and cascading finish.",
+    "ingredients": [
+      "Cold brew",
+      "Nitrogen infusion"
+    ],
+    "flavorProfile": [
+      "Creamy",
+      "Velvety",
+      "Bold"
+    ]
+  },
+  {
+    "id": "macchiato",
+    "name": "Macchiato",
+    "category": "Classic",
+    "price": 4.4,
+    "available": true,
+    "rating": 4.6,
+    "image": "assets/images/macchiato.svg",
+    "description": "Espresso marked with a touch of foam for a powerful sip.",
+    "ingredients": [
+      "Espresso",
+      "Foam"
+    ],
+    "flavorProfile": [
+      "Sharp",
+      "Aromatic",
+      "Minimalist"
+    ]
+  },
+  {
+    "id": "house-blend",
+    "name": "Signature House Blend",
+    "category": "Signature",
+    "price": 5.1,
+    "available": true,
+    "rating": 5.0,
+    "image": "assets/images/signature-blend.svg",
+    "description": "Our flagship roast designed for balance, sweetness, and a luxury finish.",
+    "ingredients": [
+      "Signature blend",
+      "Filtered water"
+    ],
+    "flavorProfile": [
+      "Complex",
+      "Balanced",
+      "Premium"
+    ]
+  }
+]

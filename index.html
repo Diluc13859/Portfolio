@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="Arnold Montañez — Computer Science graduate focused on embedded systems, C/C++, prototyping, and software development.">
+  <meta property="og:title" content="Arnold Montañez | CS Portfolio">
+  <meta property="og:description" content="Embedded systems, software projects, 3D models, and engineering experiments.">
+  <meta property="og:type" content="website">
+  <title>Arnold Montañez — Computer Science Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script defer src="app.js"></script>
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+  <div class="noise-layer" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Arnold Montañez home">
+        <span class="brand-icon">AM<span>.</span></span>
+        <span class="brand-wordmark">ARNOLD <b>MONTAÑEZ</b></span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#expertise">Expertise</a>
+        <a href="#projects">Projects</a>
+        <a href="#showcase">Showcase</a>
+        <a class="nav-cta" href="#contact">Contact <span>↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-grid container">
+        <div class="hero-content reveal">
+          <div class="eyebrow"><span class="pulse-dot"></span> COMPUTER SCIENCE GRADUATE <i>/</i> CLASS OF 2025</div>
+          <h1>Turning ideas<br>into <span class="gradient-text">real systems.</span></h1>
+          <p class="hero-description">Hi, I'm <strong>Arnold Montañez</strong> — a Computer Science graduate focused on embedded systems development, firmware, and practical software solutions.</p>
+          <div class="hero-buttons">
+            <a class="button button-primary" href="#projects">Explore my work <span>↘</span></a>
+            <a class="button button-outline" href="#contact">Let's connect <span>↗</span></a>
+          </div>
+          <div class="hero-facts">
+            <span><b class="fact-symbol">⌖</b> Dasmariñas, Cavite</span>
+            <span class="fact-divider"></span>
+            <span><b class="fact-symbol">⌘</b> Embedded systems & software</span>
+          </div>
+        </div>
+
+        <div class="profile-stage reveal">
+          <div class="profile-orbit orbit-a"></div>
+          <div class="profile-orbit orbit-b"></div>
+          <div class="profile-corner corner-tl"></div><div class="profile-corner corner-br"></div>
+          <div class="profile-card">
+            <div class="profile-card-top"><span><i class="tiny-led"></i> PROFILE / 001</span><span>AM_2025</span></div>
+            <div class="profile-photo-wrap">
+              <img id="profile-image" src="image/grad.jpg" alt="Arnold Montañez profile photo">
+              <div class="profile-fallback" id="profile-fallback"><span>AM</span><small>PROFILE PHOTO</small></div>
+              <div class="photo-scanline"></div>
+            </div>
+            <div class="profile-card-bottom"><div><strong>Arnold Montañez</strong><span>Computer Science Graduate</span></div><span class="profile-mark">↗</span></div>
+          </div>
+          <div class="floating-chip chip-one"><span class="chip-pulse"></span> C / C++</div>
+          <div class="floating-chip chip-two">EMBEDDED SYSTEMS</div>
+          <div class="stage-caption">DESIGN · BUILD · DEBUG · REPEAT</div>
+        </div>
+      </div>
+      <div class="hero-footer container"><span>PORTFOLIO / 2026</span><span>SCROLL TO EXPLORE <b>↓</b></span></div>
+    </section>
+
+    <div class="tech-ribbon" aria-label="Portfolio themes">
+      <div class="container ribbon-inner"><span>SOFTWARE</span><i>✳</i><span>HARDWARE</span><i>✳</i><span>PROTOTYPING</span><i>✳</i><span>PROBLEM SOLVING</span><i>✳</i><span>INNOVATION</span></div>
+    </div>
+
+    <section class="section section-pad" id="about">
+      <div class="container about-layout">
+        <div class="section-title reveal"><span class="section-number">01 / ABOUT</span><h2>Curious by nature.<br><span class="dim-text">Driven to build.</span></h2></div>
+        <div class="about-main reveal">
+          <p class="about-copy">Highly analytical and results-oriented Computer Science graduate (2025) with a strong focus on Embedded Systems Development. Proven ability to create robust and efficient software solutions for microcontroller-based systems using C/C++. Experienced in electronics prototyping, debugging, and implementing quality control measures to ensure functionality and reliability. Seeking to leverage a strong technical foundation and adaptability in a challenging development role.</p>
+          <div class="about-info-grid">
+            <div class="info-item"><span>LOCATION</span><strong>Dasmariñas, Cavite</strong></div>
+            <div class="info-item"><span>EDUCATION</span><strong>BS Computer Science · 2025</strong></div>
+            <div class="info-item"><span>PRIMARY FOCUS</span><strong>Embedded Systems</strong></div>
+            <div class="info-item"><span>DEVELOPMENT</span><strong>C / C++ · Firmware</strong></div>
+          </div>
+          <a class="inline-link" href="https://www.linkedin.com/in/arnold-monta%C3%B1ez-3943a6244/" target="_blank" rel="noopener noreferrer">View LinkedIn profile <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-pad section-alt" id="expertise">
+      <div class="container">
+        <div class="section-kicker-row reveal"><span class="section-number">02 / EXPERTISE</span><span class="kicker-note">WHAT I BRING TO THE TABLE</span></div>
+        <div class="expertise-heading reveal"><h2>From low-level logic<br>to <span class="gradient-text">working prototypes.</span></h2><p>Combining software fundamentals with hands-on experimentation to turn concepts into reliable, testable systems.</p></div>
+        <div class="expertise-grid">
+          <article class="expertise-card reveal"><div class="expertise-card-head"><span>01</span><b>⌘</b></div><h3>Embedded Systems</h3><p>Developing software for microcontroller-based systems with an emphasis on functionality, efficiency, and reliability.</p><div class="tag-row"><span>Microcontrollers</span><span>Firmware</span></div></article>
+          <article class="expertise-card reveal"><div class="expertise-card-head"><span>02</span><b>&lt;/&gt;</b></div><h3>C / C++ Development</h3><p>Building structured, maintainable code and translating system requirements into clear implementation logic.</p><div class="tag-row"><span>C</span><span>C++</span></div></article>
+          <article class="expertise-card reveal"><div class="expertise-card-head"><span>03</span><b>⌁</b></div><h3>Prototyping & Debugging</h3><p>Working through electronics prototypes, troubleshooting behavior, and refining systems through iterative testing.</p><div class="tag-row"><span>Electronics</span><span>Debugging</span></div></article>
+          <article class="expertise-card reveal"><div class="expertise-card-head"><span>04</span><b>◎</b></div><h3>Quality & Reliability</h3><p>Applying practical checks and quality control measures to validate functionality and improve consistency.</p><div class="tag-row"><span>Testing</span><span>Quality Control</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-pad" id="projects">
+      <div class="container">
+        <div class="section-kicker-row reveal"><span class="section-number">03 / PROJECTS</span><span class="kicker-note">SIMULATIONS & WEB BUILDS</span></div>
+        <div class="section-heading-row reveal"><h2>Selected <span class="gradient-text">work.</span></h2><p>Explore my interactive simulations and standalone web projects. Project files are loaded from their designated folders.</p></div>
+
+        <div class="subsection-heading reveal"><div><span class="subsection-label">MICROCONTROLLER SIMULATIONS</span><h3>Wokwi projects</h3></div><span class="count-label">06 SIMULATIONS</span></div>
+        <div class="wokwi-grid" id="wokwi-grid">
+          <a class="wokwi-card" href="https://wokwi.com/projects/457476638734495745" target="_blank" rel="noopener noreferrer"><span class="wokwi-number">SIM / 01</span><span class="wokwi-icon">⌁</span><strong>Wokwi Simulation 01</strong><span class="wokwi-open">Open simulation ↗</span></a>
+          <a class="wokwi-card" href="https://wokwi.com/projects/448411056228930561" target="_blank" rel="noopener noreferrer"><span class="wokwi-number">SIM / 02</span><span class="wokwi-icon">⌁</span><strong>Wokwi Simulation 02</strong><span class="wokwi-open">Open simulation ↗</span></a>
+          <a class="wokwi-card" href="https://wokwi.com/projects/448421416284150785" target="_blank" rel="noopener noreferrer"><span class="wokwi-number">SIM / 03</span><span class="wokwi-icon">⌁</span><strong>Wokwi Simulation 03</strong><span class="wokwi-open">Open simulation ↗</span></a>
+          <a class="wokwi-card" href="https://wokwi.com/projects/447669612077003777" target="_blank" rel="noopener noreferrer"><span class="wokwi-number">SIM / 04</span><span class="wokwi-icon">⌁</span><strong>Wokwi Simulation 04</strong><span class="wokwi-open">Open simulation ↗</span></a>
+          <a class="wokwi-card" href="https://wokwi.com/projects/440242389998624769" target="_blank" rel="noopener noreferrer"><span class="wokwi-number">SIM / 05</span><span class="wokwi-icon">⌁</span><strong>Wokwi Simulation 05</strong><span class="wokwi-open">Open simulation ↗</span></a>
+          <a class="wokwi-card" href="https://wokwi.com/projects/440236524507013121" target="_blank" rel="noopener noreferrer"><span class="wokwi-number">SIM / 06</span><span class="wokwi-icon">⌁</span><strong>Wokwi Simulation 06</strong><span class="wokwi-open">Open simulation ↗</span></a>
+        </div>
+
+        <div class="subsection-heading subsection-spaced reveal"><div><span class="subsection-label">STANDALONE WEB APPLICATIONS</span><h3>HTML projects</h3></div><span class="count-label" id="project-count">03 PROJECTS</span></div>
+        <div class="project-grid" id="project-grid">
+          <article class="project-card" data-project="popsy"><div class="project-preview preview-solitaire"><span class="preview-topline">WEB APPLICATION / 01</span><div class="playing-cards"><span>Q♠</span><span>J♥</span><span>10♣</span><span>A♦</span></div><span class="preview-code">HTML · CSS · JAVASCRIPT</span></div><div class="project-card-body"><div class="project-meta"><span>01 / GAME DEVELOPMENT</span><span class="file-status" data-status-for="popsy">CHECKING FILE</span></div><h4>Popsy Solitaire</h4><p>An interactive browser-based card game project.</p><div class="project-actions"><button type="button" class="small-button preview-project" data-preview="projects/popsy.html" data-title="Popsy Solitaire" disabled>Live preview ↗</button><a class="small-link" href="projects/popsy.html" target="_blank" rel="noopener" data-project-link="popsy">Open file ↗</a></div></div></article>
+          <article class="project-card" data-project="shop"><div class="project-preview preview-shop"><span class="preview-topline">WEB APPLICATION / 02</span><div class="shop-mock"><span>YOUR<br>STORE.</span><b>SHOP<br>COLLECTION</b><i>↗</i></div><span class="preview-code">HTML · CSS · JAVASCRIPT</span></div><div class="project-card-body"><div class="project-meta"><span>02 / WEB DEVELOPMENT</span><span class="file-status" data-status-for="shop">CHECKING FILE</span></div><h4>Shop Website</h4><p>A multi-file website project with its own supporting assets.</p><div class="project-actions"><button type="button" class="small-button preview-project" data-preview="projects/shop/index.html" data-title="Shop Website" disabled>Live preview ↗</button><a class="small-link" href="projects/shop/index.html" target="_blank" rel="noopener" data-project-link="shop">Open file ↗</a></div></div></article>
+          <article class="project-card" data-project="excavator"><div class="project-preview preview-excavator"><span class="preview-topline">WEB APPLICATION / 03</span><div class="excavator-art"><span class="excavator-cab"></span><span class="excavator-arm"></span><span class="excavator-track"></span></div><span class="preview-code">HTML · CSS · JAVASCRIPT</span></div><div class="project-card-body"><div class="project-meta"><span>03 / INTERACTIVE PROJECT</span><span class="file-status" data-status-for="excavator">CHECKING FILE</span></div><h4>Excavator Project</h4><p>An interactive project showcase built for the browser.</p><div class="project-actions"><button type="button" class="small-button preview-project" data-preview="projects/excavator.html" data-title="Excavator Project" disabled>Live preview ↗</button><a class="small-link" href="projects/excavator.html" target="_blank" rel="noopener" data-project-link="excavator">Open file ↗</a></div></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-pad section-alt" id="showcase">
+      <div class="container">
+        <div class="section-kicker-row reveal"><span class="section-number">04 / SHOWCASE</span><span class="kicker-note">MEDIA & 3D EXPLORATION</span></div>
+        <div class="section-heading-row reveal"><h2>Beyond the <span class="gradient-text">screen.</span></h2><p>Videos and 3D models are loaded from the exact filenames in the project folders. Add your files and refresh the page.</p></div>
+
+        <div class="showcase-block reveal">
+          <div class="showcase-title"><div><span class="subsection-label">VIDEO DOCUMENTATION</span><h3>Project videos</h3></div><span class="count-label" id="video-count">02 VIDEOS</span></div>
+          <div class="video-grid" id="video-grid">
+            <article class="video-card" data-video="testing_1.mp4"><div class="video-frame"><video controls preload="metadata" playsinline><source src="video/testing_1.mp4" type="video/mp4">Your browser does not support MP4 video.</video><div class="video-empty"><span>▶</span><strong>testing_1.mp4</strong><small>Add this file to the video folder</small></div></div><div class="video-info"><strong>Project Video 01</strong><span>testing_1.mp4</span><em class="asset-status">Checking file…</em></div></article>
+            <article class="video-card" data-video="testing_2.mp4"><div class="video-frame"><video controls preload="metadata" playsinline><source src="video/testing_2.mp4" type="video/mp4">Your browser does not support MP4 video.</video><div class="video-empty"><span>▶</span><strong>testing_2.mp4</strong><small>Add this file to the video folder</small></div></div><div class="video-info"><strong>Project Video 02</strong><span>testing_2.mp4</span><em class="asset-status">Checking file…</em></div></article>
+          </div>
+        </div>
+
+        <div class="showcase-block model-block reveal">
+          <div class="showcase-title"><div><span class="subsection-label">INTERACTIVE 3D WORKSPACE</span><h3>STL model library</h3></div><span class="count-label" id="model-count">08 MODELS</span></div>
+          <div class="model-grid" id="model-grid">
+            <article class="model-card" data-model="1st_design_p1.stl"><div class="model-art"><span class="model-wire">◇</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>1st Design P1</strong><span>1st_design_p1.stl</span></div><button class="model-open" type="button" data-model-open="STL files/1st_design_p1.stl" data-model-title="1st Design P1" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="arnold_ring.stl"><div class="model-art model-art-ring"><span class="model-wire">◎</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Arnold Ring</strong><span>arnold_ring.stl</span></div><button class="model-open" type="button" data-model-open="STL files/arnold_ring.stl" data-model-title="Arnold Ring" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="bear_v2.stl"><div class="model-art model-art-bear"><span class="model-wire">♟</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Bear V2</strong><span>bear_v2.stl</span></div><button class="model-open" type="button" data-model-open="STL files/bear_v2.stl" data-model-title="Bear V2" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="leftarm.stl"><div class="model-art model-art-arm"><span class="model-wire">⌁</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Left Arm</strong><span>leftarm.stl</span></div><button class="model-open" type="button" data-model-open="STL files/leftarm.stl" data-model-title="Left Arm" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="machinegun.stl"><div class="model-art model-art-mech"><span class="model-wire">⌗</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Machine Gun</strong><span>machinegun.stl</span></div><button class="model-open" type="button" data-model-open="STL files/machinegun.stl" data-model-title="Machine Gun" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="sword_v1.stl"><div class="model-art model-art-sword"><span class="model-wire">⚔</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Sword V1</strong><span>sword_v1.stl</span></div><button class="model-open" type="button" data-model-open="STL files/sword_v1.stl" data-model-title="Sword V1" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="sword_v2.stl"><div class="model-art model-art-sword"><span class="model-wire">⚔</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Sword V2</strong><span>sword_v2.stl</span></div><button class="model-open" type="button" data-model-open="STL files/sword_v2.stl" data-model-title="Sword V2" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+            <article class="model-card" data-model="sword_v3.stl"><div class="model-art model-art-sword"><span class="model-wire">⚔</span><span class="model-axis">X / Y / Z</span></div><div class="model-info"><div><strong>Sword V3</strong><span>sword_v3.stl</span></div><button class="model-open" type="button" data-model-open="STL files/sword_v3.stl" data-model-title="Sword V3" disabled>View 3D ↗</button></div><em class="asset-status">Checking file…</em></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section section-pad" id="contact">
+      <div class="container contact-panel reveal">
+        <div class="contact-copy"><span class="section-number">05 / CONTACT</span><h2>Let's build<br>something <span class="gradient-text">great.</span></h2><p>I'm open to opportunities, collaborations, and conversations about embedded systems and software development.</p><a class="button button-primary" href="mailto:arnoldm439@gmail.com">Send me an email <span>↗</span></a></div>
+        <div class="contact-details">
+          <a class="contact-line" href="mailto:arnoldm439@gmail.com"><span>EMAIL</span><strong>arnoldm439@gmail.com</strong><b>↗</b></a>
+          <a class="contact-line" href="tel:+639755982826"><span>PHONE</span><strong>+63 975 598 2826</strong><b>↗</b></a>
+          <a class="contact-line" href="https://www.linkedin.com/in/arnold-monta%C3%B1ez-3943a6244/" target="_blank" rel="noopener noreferrer"><span>LINKEDIN</span><strong>Connect with me</strong><b>↗</b></a>
+          <div class="contact-line contact-address"><span>LOCATION</span><strong>Dasmariñas, Cavite, Philippines</strong><b>⌖</b></div>
+        </div>
+        <div class="contact-watermark">AM<span>.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="container footer-inner"><a href="#home" class="footer-mark">AM<span>.</span></a><span>Designed & built by Arnold Montañez</span><span>© <span id="year"></span> ALL RIGHTS RESERVED</span></div></footer>
+
+  <div class="modal" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal-backdrop" data-close-project></div>
+    <div class="modal-window project-window"><div class="modal-head"><div><span class="modal-eyebrow">LIVE PROJECT PREVIEW</span><h2 id="project-modal-title">Project</h2></div><div class="modal-head-actions"><a id="project-open-new" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button type="button" class="modal-close" data-close-project aria-label="Close preview">×</button></div></div><iframe id="project-frame" title="HTML project preview"></iframe></div>
+  </div>
+
+  <div class="modal" id="model-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="model-modal-title">
+    <div class="modal-backdrop" data-close-model></div>
+    <div class="modal-window model-window"><div class="modal-head"><div><span class="modal-eyebrow">INTERACTIVE 3D MODEL</span><h2 id="model-modal-title">STL Model</h2></div><div class="modal-head-actions"><a id="model-download" href="#" download>Download STL ↓</a><button type="button" class="modal-close" data-close-model aria-label="Close 3D viewer">×</button></div></div><div class="viewer-stage" id="viewer-stage"><div class="viewer-loading" id="viewer-loading">Loading 3D model…</div><div class="viewer-controls-hint">Drag to rotate · Scroll to zoom · Right-click drag to pan</div></div></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

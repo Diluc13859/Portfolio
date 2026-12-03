@@ -1,0 +1,80 @@
+{
+  "bases": [
+    "Espresso",
+    "Americano",
+    "Cappuccino",
+    "Latte",
+    "Mocha",
+    "Flat White",
+    "Macchiato",
+    "Cold Brew",
+    "Drip Coffee",
+    "Pour Over"
+  ],
+  "beans": [
+    "Arabica",
+    "Robusta",
+    "Liberica",
+    "Excelsa",
+    "House Blend",
+    "Dark Roast",
+    "Medium Roast",
+    "Light Roast",
+    "Colombian",
+    "Ethiopian"
+  ],
+  "grinds": [
+    "Whole Bean",
+    "Coarse",
+    "Medium",
+    "Fine",
+    "Extra Fine"
+  ],
+  "creamers": [
+    "Whole Milk",
+    "Skim Milk",
+    "Almond Milk",
+    "Oat Milk",
+    "Soy Milk",
+    "Coconut Milk",
+    "Heavy Cream",
+    "Condensed Milk",
+    "Half and Half",
+    "Vanilla Creamer",
+    "Hazelnut Creamer",
+    "Caramel Creamer"
+  ],
+  "sweeteners": [
+    "White Sugar",
+    "Brown Sugar",
+    "Honey",
+    "Stevia",
+    "Maple Syrup"
+  ],
+  "addons": [
+    "Extra Espresso Shot",
+    "Caramel Syrup",
+    "Vanilla Syrup",
+    "Chocolate Syrup",
+    "Cinnamon",
+    "Whipped Cream",
+    "Marshmallows",
+    "Cookie Crumbs",
+    "Chocolate Chips",
+    "Cocoa Powder",
+    "Boba Pearls",
+    "Sea Salt Foam",
+    "Matcha Foam",
+    "Ice Cream Scoop",
+    "Nutmeg",
+    "Toffee Bits",
+    "Brown Sugar Syrup",
+    "Salted Caramel Drizzle",
+    "Orange Zest",
+    "Honey Comb",
+    "Mint Syrup",
+    "Extra Ice",
+    "Double Foam",
+    "Coconut Flakes"
+  ]
+}
